@@ -1,0 +1,65 @@
+name: folio
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: folio
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-folio-local}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  app:
+    build:
+      context: .
+      target: server
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      FOLIO_DB_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      REDIS_URL: redis://redis:6379/0
+      DEMO_MODE: ${DEMO_MODE:-1}
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ALLOW_TRANSLATION: ${ALLOW_TRANSLATION:-1}
+      UTC_OFFSET: ${UTC_OFFSET:-4}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 6s
+      timeout: 4s
+      retries: 12
+  worker:
+    build:
+      context: .
+      target: speech
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from app.services import cache; raise SystemExit(0 if cache.exists('folio:worker') else 1)"]
+      interval: 6s
+      timeout: 4s
+      retries: 12
+volumes:
+  db-data:

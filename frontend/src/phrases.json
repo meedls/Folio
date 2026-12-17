@@ -1,0 +1,125 @@
+[
+  {
+    "title": "Каждый день",
+    "items": [
+      {
+        "text": "I can see the river from my window.",
+        "ru": "Из моего окна видна река.",
+        "tip": "Произнесите window и river по очереди. В начале window округлите губы для /w/. В середине river слегка коснитесь нижней губы верхними зубами для /v/.",
+        "focus": "window"
+      },
+      {
+        "text": "The coffee is on the table.",
+        "ru": "Кофе на столе.",
+        "tip": "Слегка выведите кончик языка между зубами и произнесите звонкий /ð/ в the. Соедините is on без паузы.",
+        "focus": "the"
+      },
+      {
+        "text": "I read a book every morning.",
+        "ru": "Я читаю книгу каждое утро.",
+        "tip": "Здесь read обозначает привычку и звучит как /riːd/. Сравните с прошедшим временем, где read произносят /red/.",
+        "focus": "read"
+      },
+      {
+        "text": "Could you open the window, please?",
+        "ru": "Не могли бы вы открыть окно?",
+        "tip": "Ударение в open падает на первый слог. В конце please произнесите звонкий /z/, как в слове zoo.",
+        "focus": "please"
+      },
+      {
+        "text": "The lighthouse is near the village.",
+        "ru": "Маяк находится рядом с деревней.",
+        "tip": "В lighthouse главное ударение на light. Буквы gh в light не звучат. Сохраните лёгкий выдох в начале house.",
+        "focus": "lighthouse"
+      },
+      {
+        "text": "What time do you finish work?",
+        "ru": "Во сколько ты заканчиваешь работу?",
+        "tip": "В finish ударный первый слог. В конце слова оставьте мягкий шипящий /ʃ/, как в начале ship.",
+        "focus": "finish"
+      }
+    ]
+  },
+  {
+    "title": "В пути",
+    "items": [
+      {
+        "text": "Can I have a ticket to London?",
+        "ru": "Можно мне билет до Лондона?",
+        "tip": "В London ударение падает на первый слог. Первая гласная похожа на звук в cup, а во втором слоге слышен короткий безударный /ə/.",
+        "focus": "London"
+      },
+      {
+        "text": "Where is the nearest train station?",
+        "ru": "Где ближайший вокзал?",
+        "tip": "В station буквы ti передают один звук /ʃ/. Выделите первый слог и произнесите последний без напряжения.",
+        "focus": "station"
+      },
+      {
+        "text": "How much is a return ticket?",
+        "ru": "Сколько стоит билет туда и обратно?",
+        "tip": "В return ударение на втором слоге. Соедините much is так, чтобы между словами не возникала пауза.",
+        "focus": "return"
+      },
+      {
+        "text": "I have a reservation for two nights.",
+        "ru": "У меня бронь на две ночи.",
+        "tip": "В reservation выделите слог с гласным /eɪ/. В nights сохраните два конечных согласных /ts/.",
+        "focus": "reservation"
+      },
+      {
+        "text": "Does this bus stop near the park?",
+        "ru": "Этот автобус останавливается возле парка?",
+        "tip": "В does последняя буква звучит как /z/, а в bus слышится глухой /s/. Произнесите эти слова рядом.",
+        "focus": "does"
+      },
+      {
+        "text": "Thank you for your help.",
+        "ru": "Спасибо за помощь.",
+        "tip": "В thank кончик языка чуть виден между зубами. Воздух проходит непрерывно, голосовые связки не вибрируют.",
+        "focus": "thank"
+      }
+    ]
+  },
+  {
+    "title": "В кафе",
+    "items": [
+      {
+        "text": "Could I see the menu, please?",
+        "ru": "Можно посмотреть меню?",
+        "tip": "В начале menu ударный звук /e/. Второй слог начинается с /j/, как в слове you.",
+        "focus": "menu"
+      },
+      {
+        "text": "A cup of tea, please.",
+        "ru": "Чашку чая, пожалуйста.",
+        "tip": "Произнесите cup of слитно. Слово of в этой фразе короткое, с безударной гласной /ə/.",
+        "focus": "cup"
+      },
+      {
+        "text": "Is there any milk in this?",
+        "ru": "Здесь есть молоко?",
+        "tip": "В milk гласный /ɪ/ короткий. Попробуйте соединить milk in без разрыва между /k/ и /ɪ/.",
+        "focus": "milk"
+      },
+      {
+        "text": "I would like a glass of water.",
+        "ru": "Я хотел бы стакан воды.",
+        "tip": "В would буква l не произносится. Соедините like a и glass of в две короткие группы.",
+        "focus": "would"
+      },
+      {
+        "text": "Can we sit by the window?",
+        "ru": "Можно сесть у окна?",
+        "tip": "В sit звук /ɪ/ короткий и расслабленный. Если растянуть гласную и сильнее улыбнуться, получится seat.",
+        "focus": "sit"
+      },
+      {
+        "text": "Could we have the bill, please?",
+        "ru": "Можно нам счёт?",
+        "tip": "В bill обе буквы l дают один согласный. Выделите голосом bill, а could we произнесите чуть быстрее.",
+        "focus": "bill"
+      }
+    ]
+  }
+]

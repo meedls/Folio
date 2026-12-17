@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:03,000
+Every evening, I walk to the harbour.
+
+2
+00:00:03,200 --> 00:00:06,000
+The wind is cold, but the sea is quiet.
+
+3
+00:00:06,050 --> 00:00:09,000
+I can see the lighthouse from the shore.
