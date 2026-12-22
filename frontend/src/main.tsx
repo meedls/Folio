@@ -14,6 +14,8 @@ import {
   Menu,
   Check,
   Flame,
+  Download,
+  WifiOff,
 } from "lucide-react";
 import {
   api,
@@ -31,6 +33,8 @@ import { Cards, Dictionary } from "./Words";
 import { Practice } from "./Practice";
 import { clearSpeechCache, stopVoice } from "./voice";
 import { Courses, Review, Accounts } from "./Teaching";
+import { InstallDialog, Offline } from "./Offline";
+import { clearDeck, installState, saveDeck } from "./pwa";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/source-serif-4";
 import "./style.css";
@@ -50,6 +54,7 @@ const labels: Record<string, string> = {
   progress: "Прогресс",
   practice: "Произношение",
   admin: "Пользователи",
+  offline: "Карточки офлайн",
 };
 type Config = { demo: boolean; translation: boolean };
 function App() {
@@ -57,6 +62,11 @@ function App() {
   const [d, setData] = useState<Data>();
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState("");
+  const [disconnected, setDisconnected] = useState(!navigator.onLine);
+  const [signedIn, setSignedIn] = useState(
+    () => !!localStorage.getItem("folio-token"),
+  );
+  const [installOpen, setInstallOpen] = useState(false);
   const [path, setPath] = useState(location.hash.slice(1) || "read");
   const [menu, setMenu] = useState("");
   const [notice, setNotice] = useState("");
@@ -74,8 +84,12 @@ function App() {
     setMenu("");
   }
   function logout() {
+    revision.current++;
+    setInstallOpen(false);
+    clearDeck();
     clearSpeechCache();
     localStorage.setItem("folio-token", "");
+    setSignedIn(false);
     setData(undefined);
     setReady(true);
     go("read");
@@ -86,14 +100,21 @@ function App() {
     const next = await api<Data>("dashboard");
     if (
       request === revision.current &&
+      token &&
       token === localStorage.getItem("folio-token")
-    )
+    ) {
+      saveDeck(token, next.cards);
+      setDisconnected(false);
       setData(next);
+    }
   }
   async function session(url: string, body: unknown = {}) {
     const res = await api<{ token: string }>(url, body);
+    clearDeck();
+    setData(undefined);
     clearSpeechCache();
     localStorage.setItem("folio-token", res.token);
+    setSignedIn(true);
     await refresh();
     setReady(true);
     setMenu("");
@@ -106,15 +127,32 @@ function App() {
       const token = localStorage.getItem("folio-token");
       if (token) await refresh();
       else if (token === null && c.demo) await session("demo/student");
+      setDisconnected(false);
+      setFailure("");
+      return true;
     } catch (e) {
-      if (localStorage.getItem("folio-token") !== "") setFailure(error(e));
+      if (
+        e instanceof TypeError ||
+        (e instanceof DOMException && e.name === "TimeoutError")
+      )
+        setDisconnected(true);
+      else {
+        setDisconnected(false);
+        if (localStorage.getItem("folio-token") !== "") setFailure(error(e));
+      }
+      return false;
     } finally {
       setReady(true);
     }
   }
   useEffect(() => {
+    const lost = () => setDisconnected(true);
     const sync = () => {
-      if (!lock.current && localStorage.getItem("folio-token"))
+      if (
+        !lock.current &&
+        localStorage.getItem("folio-token") &&
+        location.hash !== "#offline"
+      )
         void refresh().catch((e) => toast(error(e)));
     };
     const accountChanged = (e: StorageEvent) => {
@@ -134,6 +172,9 @@ function App() {
       if (e.key === "Escape") setMenu("");
     };
     window.addEventListener("signed-out", logout);
+    window.addEventListener("offline", lost);
+    window.addEventListener("folio-unavailable", lost);
+    window.addEventListener("online", sync);
     window.addEventListener("focus", sync);
     window.addEventListener("storage", accountChanged);
     window.addEventListener("hashchange", route);
@@ -143,6 +184,9 @@ function App() {
     return () => {
       window.removeEventListener("hashchange", route);
       window.removeEventListener("signed-out", logout);
+      window.removeEventListener("offline", lost);
+      window.removeEventListener("folio-unavailable", lost);
+      window.removeEventListener("online", sync);
       window.removeEventListener("focus", sync);
       window.removeEventListener("storage", accountChanged);
       window.removeEventListener("pointerdown", outside);
@@ -190,13 +234,24 @@ function App() {
   const parts = path.split("/");
   const current = parts[0];
   useEffect(() => {
-    document.title = (labels[current] || "Библиотека") + " · Folio";
-  }, [current]);
+    document.title =
+      (disconnected && !d ? labels.offline : labels[current] || "Библиотека") +
+      " · Folio";
+  }, [current, disconnected, d]);
   if (!ready)
     return (
       <div className="loader">
         <Brand />
       </div>
+    );
+  if ((!d && disconnected) || (d && current === "offline"))
+    return (
+      <Offline
+        key={signedIn ? "active" : "signed-out"}
+        disconnected={disconnected}
+        logout={signedIn ? logout : undefined}
+        reconnect={start}
+      />
     );
   if (failure)
     return (
@@ -290,6 +345,17 @@ function App() {
                     <Mic size={18} />
                     Произношение
                   </a>
+                  <button
+                    onClick={() => {
+                      setMenu("");
+                      setInstallOpen(true);
+                    }}
+                  >
+                    <Download size={18} />
+                    {installState().installed
+                      ? "Folio на устройстве"
+                      : "Установить Folio"}
+                  </button>
                   {u.role === "admin" && (
                     <a href="#admin" onClick={() => setMenu("")}>
                       <Users size={18} />
@@ -319,6 +385,15 @@ function App() {
           </div>
         </div>
       </header>
+      {disconnected && (
+        <div role="status" className="offline-banner">
+          <WifiOff size={17} /> Нет связи с сервером
+          <a className="link" href="#offline">
+            Карточки офлайн
+          </a>
+        </div>
+      )}
+      {installOpen && <InstallDialog close={() => setInstallOpen(false)} />}
       <main className="shell" key={u.id}>
         <Suspense fallback={<p>Загрузка…</p>}>
           {current === "read" && parts[1] ? (

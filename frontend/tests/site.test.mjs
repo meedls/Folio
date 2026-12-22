@@ -213,3 +213,90 @@ test("Готовая озвучка в мобильном тренажёре и 
   assert.ok(audit.passes > 0);
   assert.deepEqual(audit.violations, []);
 });
+
+async function waitForAppShell(page) {
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const cached = await page.evaluate(async () => {
+    const entries = [];
+    for (const name of await caches.keys()) {
+      for (const request of await (await caches.open(name)).keys())
+        entries.push(new URL(request.url).pathname);
+    }
+    return entries;
+  });
+  assert.ok(cached.includes("/index.html"));
+  assert.ok(!cached.some((path) => path.startsWith("/api/")));
+}
+
+test("PWA — установка и запуск без сети с сохранёнными карточками", async (t) => {
+  const { page, click, text, button } = await open(t, 360);
+  await waitForAppShell(page);
+  const manifest = await page.evaluate(async () =>
+    (await fetch(document.querySelector('link[rel="manifest"]').href)).json(),
+  );
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.start_url, "/");
+  for (const icon of manifest.icons) {
+    const size = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return img.width + "x" + img.height;
+    }, icon.src);
+    assert.equal(size, icon.sizes);
+  }
+  await page.locator(".profile").click();
+  await click("Установить Folio");
+  await page.getByText(/На этом устройстве доступно/).waitFor();
+  await click("Закрыть");
+  await page.context().setOffline(true);
+  await page.getByRole("link", { name: "Карточки офлайн" }).click();
+  const term = page.locator(".offline-study h2");
+  await term.waitFor();
+  const first = await term.textContent();
+  await page.goto(url + "#read");
+  await page.reload();
+  await text("Карточки офлайн").waitFor();
+  assert.equal(await term.textContent(), first);
+  await click("Показать перевод");
+  await page.locator(".offline-study strong").waitFor();
+  await click("Ещё раз");
+  assert.notEqual(await term.textContent(), first);
+  const second = await term.textContent();
+  await click("Проверить связь");
+  await text("Сервер пока недоступен").waitFor();
+  assert.equal(await term.textContent(), second);
+  await click("Показать перевод");
+  await click("Знаю");
+  await button("Показать перевод").waitFor();
+  await page.context().setOffline(false);
+  await text("Библиотека").waitFor();
+});
+
+test("PWA — локальные слова удаляются при смене роли и выходе", async (t) => {
+  const { page, role, click, text } = await open(t);
+  await waitForAppShell(page);
+  const deck = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("folio-deck-v1")));
+  const student = await deck();
+  assert.ok(student.words.length > 0);
+  assert.deepEqual(Object.keys(student.words[0]).sort(), [
+    "example",
+    "term",
+    "translation",
+  ]);
+  await role("Преподаватель");
+  const teacher = await deck();
+  assert.notEqual(teacher.session, student.session);
+  assert.equal(teacher.words.length, 0);
+  await role("Ученик");
+  await page.context().setOffline(true);
+  await page.reload();
+  await click("Выйти из аккаунта");
+  assert.equal(await deck(), null);
+  await page.getByText(/Сохранённых карточек нет/).waitFor();
+  assert.equal(await text(student.words[0].term).count(), 0);
+  await page.reload();
+  await page.getByText(/Сохранённых карточек нет/).waitFor();
+  assert.equal(await text(student.words[0].term).count(), 0);
+});

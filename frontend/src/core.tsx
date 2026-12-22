@@ -122,11 +122,18 @@ export async function api<T>(
   const sound = body instanceof Blob;
   const r = await fetch("/api/" + path, {
     method,
+    signal:
+      path === "config" || path === "dashboard"
+        ? AbortSignal.timeout(10000)
+        : undefined,
     headers: {
       ...(token ? { Authorization: "Bearer " + token } : {}),
       "Content-Type": sound ? "application/octet-stream" : "application/json",
     },
     body: sound ? body : JSON.stringify(body),
+  }).catch((err) => {
+    if (token) window.dispatchEvent(new Event("folio-unavailable"));
+    throw err;
   });
   if (r.status === 401 && token === localStorage.getItem("folio-token"))
     window.dispatchEvent(new Event("signed-out"));
