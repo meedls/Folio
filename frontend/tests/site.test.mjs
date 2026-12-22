@@ -42,6 +42,15 @@ async function open(t, width = 1280) {
     await page.locator(".profile").click();
     await click(name, page.locator(".account"));
     await page.locator(".account").waitFor({ state: "hidden" });
+    // The profile menu closes before the next account's dashboard has loaded.
+    const landing = {
+      Ученик: "Библиотека",
+      Преподаватель: "Курсы",
+      Администратор: "Пользователи",
+    };
+    await page
+      .getByRole("heading", { name: landing[name], exact: true })
+      .waitFor();
   };
   const save = async (name = "Сохранить") => {
     await click(name, page.locator("dialog"));
